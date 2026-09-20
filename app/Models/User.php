@@ -18,9 +18,19 @@ class User extends Authenticatable implements FilamentUser
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
+    /**
+     * E-mails autorizados a acessar o painel administrativo. Mantido como
+     * lista fixa (em vez de uma coluna is_admin editável) de propósito:
+     * ninguém consegue "virar admin" através de nenhuma tela do site,
+     * só editando este arquivo diretamente.
+     */
+    private const ADMIN_EMAILS = [
+        'mayzadev@gmail.com',
+    ];
+
     public function canAccessPanel(Panel $panel): bool
     {
-        return $panel->getId() === 'admin';
+        return $panel->getId() === 'admin' && in_array($this->email, self::ADMIN_EMAILS, true);
     }
 
     protected function casts(): array
